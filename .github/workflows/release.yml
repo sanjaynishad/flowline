@@ -38,6 +38,16 @@ jobs:
       - name: Rebuild native modules for Electron
         run: npx electron-rebuild -f
 
+      - name: Validate release tag
+        shell: pwsh
+        run: |
+          $tag = $env:GITHUB_REF_NAME
+          $version = (node -p "require('./package.json').version").Trim()
+          $expectedTag = "v$version"
+          if ($tag -ne $expectedTag) {
+            throw "Release tag '$tag' does not match package.json version '$expectedTag'."
+          }
+
       - name: Build and publish release
         run: npm run release:win
         env:
