@@ -52,6 +52,7 @@
     "rebuild": "electron-rebuild -f -w better-sqlite3",
     "demo": "vite --config vite.demo.config.ts",
     "screenshots": "node scripts/capture-screenshots.mjs",
+    "icons": "node scripts/gen-icon.js",
     "postinstall": "electron-builder install-app-deps",
     "setup:win": "npm install --ignore-scripts && node node_modules/electron/install.js && electron-rebuild -f",
     "pack:win": "electron-vite build && electron-builder --win --dir",

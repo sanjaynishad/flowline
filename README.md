@@ -122,6 +122,8 @@ src/
 browser-extension/   Chrome (MV3) companion extension
 ```
 
+The logo is [`src/renderer/src/assets/logo.svg`](src/renderer/src/assets/logo.svg). After editing it, run `npm run icons` to regenerate the app, tray, extension, and site icons (needs a Playwright browser: `npx playwright install chromium`, or set `PW_CHANNEL=msedge`).
+
 ## Privacy
 
 Flowline is **local-first**: all tracking data is stored in a SQLite file on your device and is never uploaded. The browser extension talks only to `localhost`.
