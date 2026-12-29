@@ -8,6 +8,7 @@ import { Insights } from './pages/Insights'
 import { Rules } from './pages/Rules'
 import { Sessions } from './pages/Sessions'
 import { Settings } from './pages/Settings'
+import logo from './assets/logo.svg'
 
 type Page = 'dashboard' | 'insights' | 'rules' | 'sessions' | 'settings'
 
@@ -27,9 +28,11 @@ export default function App(): JSX.Element {
     <div className="min-h-screen bg-background text-on-surface">
       <header className="fixed top-0 left-0 right-0 h-16 z-50 flex items-center justify-between px-space-lg bg-surface-container-lowest/95 backdrop-blur-xl border-b border-surface-variant/40">
         <div className="flex items-center gap-space-md">
-          <div className="flex items-center justify-center w-9 h-9 rounded-lg bg-primary-container/15 text-primary shadow-[0_0_16px_rgba(0,240,118,0.25)]">
-            <Icon name="blur_on" size={22} />
-          </div>
+          <img
+            src={logo}
+            alt=""
+            className="w-9 h-9 rounded-lg shadow-[0_0_16px_rgba(0,240,118,0.25)]"
+          />
           <div className="flex flex-col leading-tight">
             <span className="font-headline-md text-headline-md tracking-tight">Flowline</span>
             <span className="font-label-caps text-label-caps uppercase text-on-surface-variant tracking-widest">
