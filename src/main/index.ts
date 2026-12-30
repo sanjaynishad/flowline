@@ -134,8 +134,12 @@ function pushStatus(status: LiveStatus): void {
 }
 
 function applyAutostart(enabled: boolean): void {
+  // The portable build runs from a temp folder that is deleted on exit, so register the
+  // launcher .exe instead. Electron writes the path to the registry unquoted.
+  const exe = process.env.PORTABLE_EXECUTABLE_FILE || process.execPath
   app.setLoginItemSettings({
     openAtLogin: enabled,
+    path: `"${exe}"`,
     args: ['--hidden']
   })
 }

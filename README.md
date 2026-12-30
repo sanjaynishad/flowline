@@ -93,6 +93,12 @@ node node_modules/electron/install.js
 npx electron-rebuild -f
 ```
 
+### Releasing
+
+In GitHub, open **Actions → Release → Run workflow** on `main` and pick `patch`, `minor` or `major`. The workflow builds the Windows installers, publishes the release with its `vX.Y.Z` tag and redeploys the website.
+
+Release tags are the source of truth for the version, so the `version` in `package.json` is only used for the first release.
+
 ## Browser extension (optional, recommended)
 
 1. Open `chrome://extensions` and enable **Developer mode**.

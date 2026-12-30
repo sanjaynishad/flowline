@@ -8,3 +8,4 @@ flowline.db-*
 .vite/
 .tmp/
 .eslintcache
+site/src/release.json

@@ -1,6 +1,5 @@
 import { SITE } from './consts'
-
-export const VERSION = '0.1.0'
+import { RELEASE } from './release'
 
 export const HOME_TITLE = 'Automatic Time Tracker for Windows'
 
@@ -46,7 +45,7 @@ export function softwareJsonLd(): Record<string, unknown> {
     description: HOME_DESCRIPTION,
     url: absoluteUrl('/'),
     downloadUrl: SITE.releases,
-    softwareVersion: VERSION,
+    softwareVersion: RELEASE.version,
     license: 'https://opensource.org/licenses/MIT',
     isAccessibleForFree: true,
     author: { '@type': 'Person', name: SITE.author, url: SITE.authorUrl },
