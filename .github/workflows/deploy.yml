@@ -2,6 +2,7 @@ name: Deploy site
 
 on:
   workflow_dispatch:
+  workflow_call:
 
 concurrency:
   group: deploy-site
@@ -16,6 +17,24 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+
+      # Read by site/src/release.ts. Skipped until the first release is published.
+      - name: Write release.json from the latest release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          count=$(gh release list --exclude-drafts --exclude-pre-releases --limit 1 --json tagName --jq length)
+          if [ "$count" != "0" ]; then
+            gh release view --json tagName,assets --jq '
+              def url(suffix): .assets | map(select(.name | endswith(suffix))) | .[0].url;
+              {
+                version: (.tagName | ltrimstr("v")),
+                setup: url("-setup.exe"),
+                portable: url("-portable.exe"),
+                zip: url("-win.zip")
+              }' > site/src/release.json
+            cat site/src/release.json
+          fi
 
       - name: Install dependencies
         working-directory: site

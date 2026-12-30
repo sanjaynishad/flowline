@@ -1,20 +1,36 @@
 name: Release
 
 on:
-  push:
-    tags:
-      - 'v*.*.*'
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: Version bump from the latest release tag
+        type: choice
+        options:
+          - patch
+          - minor
+          - major
+        default: patch
 
 permissions:
   contents: write
 
+concurrency:
+  group: release
+  cancel-in-progress: false
+
 jobs:
-  release:
-    name: Build and publish Windows installers
+  build:
+    name: Build and upload Windows installers
+    if: github.ref == 'refs/heads/main'
     runs-on: windows-latest
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Set up Node
         uses: actions/setup-node@v4
@@ -26,11 +42,37 @@ jobs:
       # npm install fails here (Node 24 ClangCL), so install without scripts, fetch
       # the Electron binary, then rebuild native modules for Electron.
       - name: Install dependencies
-        run: npm install --ignore-scripts --no-audit --no-fund
+        run: npm ci --ignore-scripts --no-audit --no-fund
         env:
           npm_config_fetch_retries: '5'
           npm_config_fetch_retry_mintimeout: '20000'
           npm_config_fetch_retry_maxtimeout: '120000'
+
+      - name: Check formatting
+        run: npm run format:check
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Type check
+        run: npm run typecheck
+
+      # The release tags are the source of truth for the version. It is set on the
+      # runner only, never committed. With no tags yet, package.json's version ships as is.
+      - name: Set release version
+        id: version
+        shell: bash
+        env:
+          BUMP: ${{ inputs.bump }}
+        run: |
+          latest=$(git tag --list 'v*' --sort=-v:refname | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | head -n 1 || true)
+          if [ -n "$latest" ]; then
+            npm version "${latest#v}" --no-git-tag-version --allow-same-version
+            npm version "$BUMP" --no-git-tag-version
+          fi
+          tag="v$(node -p "require('./package.json').version")"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "Releasing $tag" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Install Electron binary
         run: node node_modules/electron/install.js
@@ -38,17 +80,30 @@ jobs:
       - name: Rebuild native modules for Electron
         run: npx electron-rebuild -f
 
-      - name: Validate release tag
-        shell: pwsh
-        run: |
-          $tag = $env:GITHUB_REF_NAME
-          $version = (node -p "require('./package.json').version").Trim()
-          $expectedTag = "v$version"
-          if ($tag -ne $expectedTag) {
-            throw "Release tag '$tag' does not match package.json version '$expectedTag'."
-          }
-
-      - name: Build and publish release
+      # Uploads to a draft release so a half-finished upload is never public.
+      - name: Build and upload release assets
         run: npm run release:win
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  publish:
+    name: Publish release and tag
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      # Publishing creates the tag on the built commit, so a failed build leaves no tag.
+      - name: Publish draft release
+        run: gh release edit "$TAG" --draft=false --latest --target "$GITHUB_SHA"
+        env:
+          TAG: ${{ needs.build.outputs.tag }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+
+  # Redeploy the site so the download page points at the release just published.
+  deploy-site:
+    name: Update download page
+    needs: publish
+    permissions:
+      contents: read
+    uses: ./.github/workflows/deploy.yml
+    secrets: inherit

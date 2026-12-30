@@ -1,15 +1,10 @@
 ---
 import Base from '../layouts/Base.astro'
 import { SITE, href } from '../consts'
-import { VERSION } from '../seo'
-
-const releaseBase = `${SITE.repo}/releases/download/v${VERSION}`
-const setupUrl = `${releaseBase}/Flowline-${VERSION}-setup.exe`
-const portableUrl = `${releaseBase}/Flowline-${VERSION}-portable.exe`
-const zipUrl = `${releaseBase}/Flowline-${VERSION}-win.zip`
+import { RELEASE } from '../release'
 
 const steps = [
-  'Download the latest Flowline setup .exe from GitHub Releases. The file name looks like Flowline-0.1.0-setup.exe.',
+  `Download the latest Flowline setup .exe from GitHub Releases. The file name looks like Flowline-${RELEASE.version}-setup.exe.`,
   'Run the installer. If SmartScreen warns, choose More info, then Run anyway. Early builds are unsigned.',
   'Flowline adds a tray icon and can launch on login. Tracking starts with no account.',
   'Optional: load the Flowline Bridge extension for per-domain browser time. The installer copies browser-extension next to the app resources.'
@@ -41,7 +36,7 @@ const excluded = [
       class="inline-flex items-center gap-2 rounded-full border border-border bg-surface/60 px-3 py-1 font-mono text-xs text-muted"
     >
       <span class="material-symbols-outlined text-sm" aria-hidden="true">desktop_windows</span>
-      Windows 10 and 11 · v{VERSION}
+      Windows 10 and 11 · v{RELEASE.version}
     </span>
     <h1 class="mt-6 text-4xl font-bold tracking-tight text-fg">Download Flowline for Windows</h1>
     <p class="mx-auto mt-3 max-w-xl text-muted">
@@ -51,10 +46,10 @@ const excluded = [
 
     <div class="mt-9 flex flex-wrap items-center justify-center gap-3">
       <a
-        href={setupUrl}
+        href={RELEASE.setup}
         class="rounded-xl bg-primary px-6 py-3 font-semibold text-on-primary shadow-glow transition-transform hover:-translate-y-0.5"
       >
-        Download installer · v{VERSION}
+        Download installer · v{RELEASE.version}
       </a>
       <a
         href={href('/docs/installation')}
@@ -64,8 +59,8 @@ const excluded = [
       </a>
     </div>
     <div class="mt-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 font-mono text-xs text-muted">
-      <a href={portableUrl} class="hover:text-primary">Portable .exe</a>
-      <a href={zipUrl} class="hover:text-primary">Zip archive</a>
+      <a href={RELEASE.portable} class="hover:text-primary">Portable .exe</a>
+      <a href={RELEASE.zip} class="hover:text-primary">Zip archive</a>
       <a href={SITE.releases} target="_blank" rel="noopener" class="hover:text-primary">
         All releases
       </a>
